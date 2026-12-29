@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Korea Trip Kit — Instant Tax Refund Calculator &amp; Show-to-Korean Cards</title>
+<meta name="description" content="Free Korea travel tool: estimate your instant tax refund in the shop (₩15,000 min, under ₩1,000,000 per purchase, ₩5,000,000 per trip) and show big Korean cards to taxi drivers, restaurants, shops and hotels. Works offline.">
+<meta name="theme-color" content="#1F5FE0">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://trip.moajoo.com/en/">
+<link rel="alternate" hreflang="en" href="https://trip.moajoo.com/en/">
+<link rel="alternate" hreflang="ja" href="https://trip.moajoo.com/ja/">
+<link rel="alternate" hreflang="x-default" href="https://trip.moajoo.com/">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Korea Trip Kit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Korea Trip Kit">
+<meta property="og:url" content="https://trip.moajoo.com/en/">
+<meta property="og:title" content="Korea Trip Kit — Tax Refund Calculator &amp; Korean Cards">
+<meta property="og:description" content="Estimate your instant tax refund in Korea and show big Korean cards to drivers, restaurants and shops. Free, no sign-up, works offline.">
+<meta property="og:image" content="https://trip.moajoo.com/icon-512.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Korea Trip Kit — Tax Refund Calculator &amp; Korean Cards">
+<meta name="twitter:description" content="Instant tax refund estimator + huge Korean phrase cards for your Korea trip.">
+<meta name="twitter:image" content="https://trip.moajoo.com/icon-512.png">
+<style>
+:root{
+  --bg:#F4F7FB; --surface:#FFFFFF; --surface-2:#EAF0F7;
+  --ink:#111827; --ink-2:#4B5563; --ink-3:#7B8794;
+  --line:#E3E8EF; --line-2:#CBD5E1;
+  --brand:#1F5FE0; --brand-deep:#1746A8; --brand-soft:#E8F0FE;
+  --coral:#E4573D; --coral-soft:#FDECE8;
+  --green:#15803D; --green-soft:#E7F6EC;
+  --amber:#8A5200; --amber-soft:#FFF3D6;
+  --radius:20px;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans",Arial,sans-serif;
+  --kr:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic","NanumGothic",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{background-image:radial-gradient(ellipse at top right,rgba(31,95,224,.08),transparent 52%),radial-gradient(ellipse at bottom left,rgba(228,87,61,.06),transparent 48%);background-attachment:fixed;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button,input{font-family:inherit}
+a{color:inherit}
+.wrap{width:100%;max-width:480px;margin:0 auto;padding:12px 14px 0}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 12px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(180deg,#2F7BF6,#1746A8);display:block;flex-shrink:0;overflow:hidden;box-shadow:0 6px 14px -6px rgba(23,70,168,.6)}
+.logo img{width:100%;height:100%;display:block}
+.brand-title{margin:0;font-size:18.5px;font-weight:800;letter-spacing:-.01em;line-height:1.2;white-space:nowrap}
+.brand-sub{margin:2px 0 0;font-size:11px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.head-link{flex-shrink:0;font-size:12px;font-weight:800;color:var(--brand-deep);background:var(--brand-soft);padding:8px 11px;border-radius:999px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:12px 0 14px;background:var(--surface-2);padding:4px;border-radius:16px}
+.tab-btn{appearance:none;border:0;background:transparent;color:var(--ink-2);font-size:14.5px;font-weight:800;min-height:46px;border-radius:13px;cursor:pointer;padding:0 6px;line-height:1.2}
+.tab-btn[aria-selected="true"]{background:var(--surface);color:var(--brand-deep);box-shadow:0 1px 4px rgba(17,24,39,.12)}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(17,24,39,.03),0 12px 28px -24px rgba(17,24,39,.35);min-width:0}
+.card-title{font-size:15.5px;font-weight:800;margin:0 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;line-height:1.35}
+.card-note{font-size:11px;font-weight:600;color:var(--ink-3)}
+.note{font-size:12.5px;color:var(--ink-2);margin:6px 0 0;line-height:1.6}
+.note.center{text-align:center;margin:4px 0 12px}
+.amount-field{display:flex;align-items:center;gap:6px;background:var(--bg);border:1.5px solid var(--line-2);border-radius:16px;padding:4px 12px;min-width:0}
+.amount-field:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,95,224,.15)}
+.amount-field .won{font-size:24px;font-weight:800;color:var(--ink-3);flex-shrink:0}
+.amount-field input{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;font-size:28px;font-weight:800;padding:8px 0;color:var(--ink);letter-spacing:-.01em}
+.amount-field.small{padding:2px 10px}
+.amount-field.small .won{font-size:17px}
+.amount-field.small input{font-size:19px;padding:8px 0}
+.amount-field input::placeholder{color:#9AA6B5;font-weight:700}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.quick button{min-height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer;padding:0 4px;white-space:nowrap}
+.quick button:active{background:var(--brand-soft);border-color:var(--brand)}
+.result{padding:16px 14px}
+.res-empty{font-size:13.5px;color:var(--ink-2);text-align:center;padding:14px 4px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:999px;margin-bottom:10px;line-height:1.3}
+.status.instant{background:var(--green-soft);color:var(--green)}
+.status.warn{background:var(--amber-soft);color:var(--amber)}
+.res-label{display:block;font-size:12px;font-weight:700;color:var(--ink-2)}
+.res-refund{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:2px 0 3px;color:var(--ink);overflow-wrap:anywhere}
+.res-sub{font-size:12.5px;color:var(--ink-2);font-weight:600;line-height:1.45}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}
+.metric span{display:block;font-size:10.5px;font-weight:700;color:var(--ink-3);line-height:1.3}
+.metric b{display:block;font-size:16px;font-weight:800;margin-top:2px;word-break:break-word}
+.res-note{font-size:12.5px;color:var(--ink-2);margin:2px 0 0;line-height:1.6}
+.res-est{font-size:11px;color:var(--ink-3);margin:8px 0 0;line-height:1.55}
+.btn{width:100%;min-height:50px;border:0;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;padding:8px 12px;line-height:1.3}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 7px 16px -9px rgba(23,70,168,.7);margin-top:10px}
+.btn.primary:active{transform:translateY(1px)}
+.link-btn{border:0;background:none;color:var(--brand-deep);font-size:12px;font-weight:800;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:2px}
+.progress{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:10px 0 8px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#2F7BF6,#1746A8);border-radius:999px;transition:width .25s}
+.trip-stats{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.trip-stats b{color:var(--ink);font-weight:800}
+.trip-toast{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--green)}
+details.card{padding:0;overflow:hidden}
+details.card summary{list-style:none;cursor:pointer;padding:15px 14px;font-size:15px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";font-size:20px;font-weight:700;color:var(--ink-3);flex-shrink:0}
+details.card[open] summary::after{content:"–"}
+.details-body{padding:0 14px 14px;font-size:12.5px;color:var(--ink-2);line-height:1.65}
+.details-body h3{font-size:12.5px;font-weight:800;color:var(--ink);margin:10px 0 4px}
+.details-body ul{margin:0 0 6px;padding-left:18px}
+.details-body li{margin-bottom:5px}
+.details-body a{color:var(--brand-deep);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.chips{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 10px;scrollbar-width:none;margin:0 -2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.chip[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.dest-row{display:flex;gap:8px;min-width:0}
+.dest-row input{flex:1;min-width:0;min-height:48px;border-radius:13px;border:1.5px solid var(--line-2);background:var(--bg);padding:8px 12px;font-size:15px;color:var(--ink);width:100%}
+.dest-row input:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,95,224,.15)}
+.dest-row .btn{width:auto;flex-shrink:0;padding:0 13px;min-height:48px;font-size:13.5px;margin:0}
+.phrase{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 12px 14px 14px;margin-bottom:10px;cursor:pointer;min-width:0;text-align:left;box-shadow:0 1px 2px rgba(17,24,39,.03),0 10px 24px -22px rgba(17,24,39,.35)}
+.phrase:active{background:var(--brand-soft)}
+.phrase:focus-visible{outline:3px solid rgba(31,95,224,.45);outline-offset:1px}
+.phrase-body{flex:1;min-width:0}
+.phrase .ko{font-family:var(--kr);font-size:21px;font-weight:800;line-height:1.35;margin:0;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.phrase .en{font-size:13.5px;color:var(--ink-2);margin:4px 0 0;line-height:1.45}
+.phrase .rom{font-size:12px;color:var(--ink-3);margin:3px 0 0;line-height:1.45}
+.star{flex-shrink:0;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink-3);font-size:21px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.star.on{color:#B45309;background:#FFF7E6;border-color:#F5D48F}
+.phrase.custom{border:1.5px solid var(--brand);background:var(--brand-soft);margin-top:10px}
+.phrase.custom .ko{font-size:21px}
+.phrase.custom .dest-text{display:block;margin-top:2px;color:var(--brand-deep);overflow-wrap:anywhere;word-break:break-word}
+.custom-tools{display:flex;justify-content:flex-end;margin-top:4px}
+.deals .deal{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:12px 12px;margin-bottom:8px;background:var(--bg)}
+.deal b{display:block;font-size:14px;font-weight:800;line-height:1.35}
+.deal span{display:block;font-size:11.5px;color:var(--ink-2);margin-top:2px;line-height:1.4}
+.deal .go{flex-shrink:0;color:var(--brand-deep);font-weight:800;font-size:13px}
+.disclosure{font-size:11px;color:var(--ink-3);margin:6px 0 0;line-height:1.55}
+.foot{margin:4px 2px 0;padding:12px 0 0;font-size:11px;color:var(--ink-3);line-height:1.65;text-align:center}
+.foot a{color:var(--brand-deep);font-weight:700}
+.modal{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}
+.modal-top{display:flex;justify-content:center;flex-shrink:0}
+.modal-hint{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);background:var(--surface-2);padding:7px 14px;border-radius:999px;text-align:center;line-height:1.3}
+.modal-main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 0;overflow:hidden}
+.modal-ko{font-family:var(--kr);font-weight:800;line-height:1.32;color:#0B1220;margin:0;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;font-size:48px;max-width:100%}
+.modal-en{font-size:18px;font-weight:700;color:var(--ink-2);margin:18px 0 0;line-height:1.45}
+.modal-rom{font-size:15px;color:var(--ink-3);margin:8px 0 0;line-height:1.5}
+.modal-close{flex-shrink:0;width:100%;min-height:64px;border:0;border-radius:18px;background:#111827;color:#fff;font-size:19px;font-weight:800;cursor:pointer}
+body.modal-open{overflow:hidden}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H9KWKE380S"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-H9KWKE380S');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1495069917781979" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="head">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><img src="../icon-192.png" alt="" width="40" height="40"></span>
+    <div>
+      <h1 class="brand-title">Korea Trip Kit</h1>
+      <p class="brand-sub">Tax refund &amp; Korean cards for your trip</p>
+    </div>
+  </div>
+  <a class="head-link" href="../index.html" lang="en">🌐 EN</a>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Tools">
+  <button class="tab-btn" type="button" role="tab" id="tab-tax" aria-selected="true" aria-controls="panel-tax" data-tab="tax">Tax Refund</button>
+  <button class="tab-btn" type="button" role="tab" id="tab-cards" aria-selected="false" aria-controls="panel-cards" data-tab="cards">Korean Cards</button>
+</nav>
+
+<!-- ========== TAX REFUND CALCULATOR ========== -->
+<section class="panel on" id="panel-tax" role="tabpanel" aria-labelledby="tab-tax">
+  <div class="card">
+    <h2 class="card-title">Purchase amount <span class="card-note">KRW, VAT included</span></h2>
+    <div class="amount-field">
+      <span class="won" aria-hidden="true">₩</span>
+      <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 100000" aria-label="Purchase amount in KRW">
+    </div>
+    <div class="quick" id="quickAmounts" role="group" aria-label="Quick amounts">
+      <button type="button" data-amt="15000">₩15,000</button>
+      <button type="button" data-amt="50000">₩50,000</button>
+      <button type="button" data-amt="100000">₩100,000</button>
+      <button type="button" data-amt="300000">₩300,000</button>
+      <button type="button" data-amt="500000">₩500,000</button>
+      <button type="button" data-amt="1000000">₩1,000,000</button>
+    </div>
+  </div>
+
+  <div class="card result" id="resultCard" aria-live="polite">
+    <div class="res-empty" id="resEmpty">Enter a receipt amount to see your estimated refund.</div>
+    <div id="resBody" hidden>
+      <span class="status" id="statusBadge"></span>
+      <span class="res-label">Estimated refund</span>
+      <div class="res-refund" id="resRefund">₩0</div>
+      <div class="res-sub" id="resBracket"></div>
+      <div class="metrics">
+        <div class="metric"><span>You pay after instant refund</span><b id="resPay">₩0</b></div>
+        <div class="metric"><span>Refund rate</span><b id="resRate">0.0%</b></div>
+      </div>
+      <p class="res-note" id="resNote"></p>
+      <button type="button" class="btn primary" id="addTripBtn" hidden>Add to trip total</button>
+      <p class="res-est" id="resEst">Estimate based on the Global Tax Free published rate table. Other refund operators may differ — the amount on your receipt or refund slip is final.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Instant refunds used this trip <button class="link-btn" id="resetTrip" type="button">Reset</button></h2>
+    <p class="note">Total of purchases that already received an instant refund since you entered Korea.</p>
+    <div class="amount-field small" style="margin-top:10px">
+      <span class="won" aria-hidden="true">₩</span>
+      <input id="tripUsed" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Instant refund purchases used this trip in KRW">
+    </div>
+    <div class="progress" aria-hidden="true"><div class="progress-fill" id="tripBar"></div></div>
+    <div class="trip-stats">
+      <span>Used <b id="tripUsedOut">₩0</b> / ₩5,000,000</span>
+      <span>Remaining <b id="tripRemain">₩5,000,000</b></span>
+    </div>
+    <p class="trip-toast" id="tripToast" role="status" hidden></p>
+  </div>
+
+  <details class="card details">
+    <summary>How this is calculated &amp; conditions</summary>
+    <div class="details-body">
+      <h3>Instant tax refund limits (Korea, 2026)</h3>
+      <ul>
+        <li><b>Minimum:</b> ₩15,000 or more per receipt (VAT included). Two receipts from the same store cannot be combined.</li>
+        <li><b>Per purchase:</b> the single transaction must be <b>under ₩1,000,000</b>. A receipt of exactly ₩1,000,000 does not qualify for an instant refund.</li>
+        <li><b>Per trip:</b> total purchases that received an instant refund since entry must be <b>₩5,000,000 or less</b>.</li>
+        <li><b>Who:</b> non-residents staying under 6 months without income in Korea (overseas Koreans: 2+ years abroad and staying 3 months or less). Diplomats, US Forces members and people employed in Korea are excluded.</li>
+        <li><b>How:</b> show your passport at a “Tax Free” shop and pay the price minus the refund. Goods must leave Korea unused within 3 months of purchase.</li>
+        <li><b>Not eligible:</b> duty-free items, opened or used goods, services customs cannot verify (e.g. cooked food), purchases by an agent or a corporation.</li>
+      </ul>
+      <h3>How the refund is estimated</h3>
+      <ul>
+        <li>Korean prices include VAT, so the tax inside a price is about 1/11 (9.09%). The shop does not return all of it: a refund operator keeps a fee.</li>
+        <li>The estimate uses the published <b>Global Tax Free</b> refund table (80 price bands, checked December 2026). Example: ₩100,000 → ₩7,000; ₩500,000 → ₩35,000.</li>
+        <li>Global Blue, Easy Tax Refund, NICE, CubeRefund and other operators publish their own tables and can differ by a few hundred to a few thousand won. Your receipt or refund slip is the final word.</li>
+        <li>Purchases of ₩6,000,000 or more (airport / downtown refund only): 90% of the VAT, rounded down to ₩100.</li>
+        <li>Purchases over the instant-refund limits can usually be refunded at the airport or a downtown refund desk (airport has no upper purchase limit; downtown up to ₩6,000,000 per transaction, with customs confirmation on departure).</li>
+      </ul>
+      <h3>Official sources (checked 2026-12-29)</h3>
+      <ul>
+        <li><a href="https://english.visitkorea.or.kr/svc/contents/infoHtmlView.do?vcontsId=248765" target="_blank" rel="noopener">VisitKorea — Comprehensive Tax Refund Guide</a></li>
+        <li><a href="https://merchant.gtfetrs.com/serviceGuide/refund_table" target="_blank" rel="noopener">Global Tax Free — Refund rate table (환급요율표)</a></li>
+        <li><a href="https://law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1031600355" target="_blank" rel="noopener">Foreign Tourist VAT &amp; Individual Consumption Tax Special Regulations, Art. 6 (in force 2026-01-02)</a></li>
+      </ul>
+      <p class="res-est">This tool gives an estimate only. Rules can change and individual stores or operators may apply different amounts — check the official notice and your receipt.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ========== SHOW-TO-KOREAN CARDS ========== -->
+<section class="panel" id="panel-cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
+  <div class="chips" role="tablist" aria-label="Card categories">
+    <button class="chip" type="button" role="tab" data-cat="taxi" aria-selected="true">Taxi</button>
+    <button class="chip" type="button" role="tab" data-cat="food" aria-selected="false">Food &amp; Cafe</button>
+    <button class="chip" type="button" role="tab" data-cat="shopping" aria-selected="false">Shopping &amp; Tax</button>
+    <button class="chip" type="button" role="tab" data-cat="hotel" aria-selected="false">Hotel &amp; Help</button>
+    <button class="chip" type="button" role="tab" data-cat="fav" aria-selected="false">★ Saved <span id="favCount"></span></button>
+  </div>
+
+  <div class="card custom-card" id="customBox">
+    <h2 class="card-title">Taxi destination card <span class="card-note">Type any place or address</span></h2>
+    <div class="dest-row">
+      <input id="destInput" type="text" autocomplete="off" placeholder="e.g. Myeongdong Station Exit 6" aria-label="Destination or address">
+      <button type="button" class="btn primary" id="destBtn">Make card</button>
+    </div>
+    <p class="note">Creates “Driver, please take me here: [your text]” in big Korean.</p>
+    <p class="note">Tip: you can type a Japanese name (e.g. 明洞駅 6番出口) or a Korean address.</p>
+  </div>
+
+  <div id="destPreviewWrap" hidden>
+    <div class="phrase custom" id="destPreview" role="button" tabindex="0" aria-label="Show destination card full screen">
+      <div class="phrase-body">
+        <p class="ko">기사님, 여기로 가 주세요:<span class="dest-text" id="destOut"></span></p>
+        <p class="en">Driver, please take me here:</p>
+      </div>
+      <button class="star" id="destStar" type="button" aria-label="Save this card" aria-pressed="false">☆</button>
+    </div>
+    <div class="custom-tools"><button class="link-btn" id="destClear" type="button">Clear destination card</button></div>
+  </div>
+
+  <div id="cardList" class="list"></div>
+  <p class="note center" id="listEmpty" hidden>No saved cards yet. Tap ☆ on any card to keep it here.</p>
+</section>
+
+<!-- ========== PARTNER LINKS ========== -->
+<section class="card deals" aria-label="Recommended travel links">
+  <h2 class="card-title">Book &amp; plan in Korea <span class="card-note">Partner links</span></h2>
+  <a class="deal" href="https://creatrip.com/en/spot/13297?utm_source=AFF-09glg1c&amp;aff_id=AFF-09glg1c" target="_blank" rel="sponsored nofollow noopener">
+    <div><b>Orai BBQ — Gwangjang Market</b><span>Korean BBQ restaurant near Gwangjang Market, Seoul</span></div>
+    <span class="go" aria-hidden="true">→</span>
+  </a>
+  <a class="deal" href="https://creatrip.com/en/blog/14238?utm_source=AFF-09glg1c&amp;aff_id=AFF-09glg1c" target="_blank" rel="sponsored nofollow noopener">
+    <div><b>All Day Fresh — Lotte World Mall</b><span>Brunch &amp; bakery spot at Lotte World Mall</span></div>
+    <span class="go" aria-hidden="true">→</span>
+  </a>
+  <p class="disclosure">Disclosure: these are sponsored affiliate links. We may earn a small commission if you book through them, at no extra cost to you. <a href="https://creatrip.com/en/spot/13297?utm_source=AFF-09glg1c&amp;aff_id=AFF-09glg1c" target="_blank" rel="sponsored nofollow noopener">Creatrip</a> bookings are handled by the partner.</p>
+</section>
+
+<footer class="foot">
+  <strong>Korea Trip Kit</strong> — free tools for visitors to Korea (estimates only).<br>
+  Not affiliated with the Korean government or any tax refund operator. Some links are affiliate links (sponsored).<br>
+  <a href="../index.html">All languages</a> · <a href="../ja/index.html" lang="ja">日本語</a> · Updated 2026-12-29
+</footer>
+</div>
+
+<!-- ========== FULLSCREEN CARD MODAL ========== -->
+<div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="modalKo" hidden>
+  <div class="modal-top"><span class="modal-hint" id="modalHint">Show this to the driver / staff</span></div>
+  <div class="modal-main" id="modalMain">
+    <p class="modal-ko" id="modalKo"></p>
+    <p class="modal-en" id="modalEn"></p>
+    <p class="modal-rom" id="modalRom"></p>
+  </div>
+  <button class="modal-close" id="modalClose" type="button">Close ✕</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Official limits (Korea, 2026) ---------- */
+  var MIN_PURCHASE = 15000;
+  var SINGLE_LIMIT = 1000000;
+  var TRIP_LIMIT = 5000000;
+
+  /* ---------- Global Tax Free published refund table (80 bands) ---------- */
+  /* Source: https://merchant.gtfetrs.com/serviceGuide/refund_table (checked 2026-12-29) */
+  var BANDS = [
+    [15000, 29999, 1000], [30000, 49999, 2000], [50000, 74999, 3000], [75000, 99999, 5000],
+    [100000, 124999, 7000], [125000, 149999, 8000], [150000, 174999, 9000], [175000, 199999, 10000],
+    [200000, 224999, 12000], [225000, 249999, 13000], [250000, 274999, 15000], [275000, 299999, 17000],
+    [300000, 324999, 19000], [325000, 349999, 21000], [350000, 374999, 23000], [375000, 399999, 25000],
+    [400000, 424999, 27000], [425000, 449999, 28000], [450000, 474999, 30000], [475000, 499999, 32000],
+    [500000, 549999, 35000], [550000, 599999, 37000], [600000, 649999, 41000], [650000, 699999, 45000],
+    [700000, 749999, 50000], [750000, 799999, 53000], [800000, 849999, 57000], [850000, 899999, 60000],
+    [900000, 949999, 65000], [950000, 999999, 68000], [1000000, 1099999, 75000], [1100000, 1199999, 80000],
+    [1200000, 1299999, 90000], [1300000, 1399999, 95000], [1400000, 1499999, 105000], [1500000, 1599999, 110000],
+    [1600000, 1699999, 115000], [1700000, 1799999, 127000], [1800000, 1899999, 135000], [1900000, 1999999, 140000],
+    [2000000, 2099999, 150000], [2100000, 2199999, 155000], [2200000, 2299999, 160000], [2300000, 2399999, 170000],
+    [2400000, 2499999, 177000], [2500000, 2599999, 185000], [2600000, 2699999, 190000], [2700000, 2799999, 200000],
+    [2800000, 2899999, 210000], [2900000, 2999999, 215000], [3000000, 3099999, 225000], [3100000, 3199999, 230000],
+    [3200000, 3299999, 235000], [3300000, 3399999, 240000], [3400000, 3499999, 250000], [3500000, 3599999, 260000],
+    [3600000, 3699999, 270000], [3700000, 3799999, 280000], [3800000, 3899999, 285000], [3900000, 3999999, 290000],
+    [4000000, 4099999, 300000], [4100000, 4199999, 310000], [4200000, 4299999, 315000], [4300000, 4399999, 320000],
+    [4400000, 4499999, 333000], [4500000, 4599999, 340000], [4600000, 4699999, 350000], [4700000, 4799999, 360000],
+    [4800000, 4899999, 370000], [4900000, 4999999, 380000], [5000000, 5099999, 390000], [5100000, 5199999, 400000],
+    [5200000, 5299999, 410000], [5300000, 5399999, 420000], [5400000, 5499999, 430000], [5500000, 5599999, 440000],
+    [5600000, 5699999, 450000], [5700000, 5799999, 460000], [5800000, 5899999, 470000], [5900000, 5999999, 480000]
+  ];
+
+  function tableRefund(amount) {
+    if (amount < MIN_PURCHASE) return 0;
+    if (amount >= 6000000) {
+      /* 6,000,000 KRW and over: 90% of the VAT, rounded down to 100 KRW */
+      var vat = amount / 11;
+      return Math.floor((vat * 0.9) / 100) * 100;
+    }
+    for (var i = 0; i < BANDS.length; i++) {
+      if (amount >= BANDS[i][0] && amount <= BANDS[i][1]) return BANDS[i][2];
+    }
+    return 0;
+  }
+
+  function bracketInfo(amount) {
+    if (amount < MIN_PURCHASE) return null;
+    if (amount >= 6000000) return { from: 6000000, to: null, refund: tableRefund(amount) };
+    for (var i = 0; i < BANDS.length; i++) {
+      if (amount >= BANDS[i][0] && amount <= BANDS[i][1]) {
+        return { from: BANDS[i][0], to: BANDS[i][1], refund: BANDS[i][2] };
+      }
+    }
+    return null;
+  }
+
+  function calcRefund(amount, used) {
+    amount = Math.max(0, Math.floor(Number(amount) || 0));
+    used = Math.max(0, Math.floor(Number(used) || 0));
+    var remaining = Math.max(0, TRIP_LIMIT - used);
+    var refund = 0, status = 'none', needMore = 0, bracket = null, rate = 0;
+    if (amount > 0) {
+      if (amount < MIN_PURCHASE) {
+        status = 'below';
+        needMore = MIN_PURCHASE - amount;
+      } else {
+        refund = tableRefund(amount);
+        bracket = bracketInfo(amount);
+        rate = refund / amount * 100;
+        if (amount >= SINGLE_LIMIT) status = 'singleLimit';
+        else if (amount > remaining) status = 'overTrip';
+        else status = 'instant';
+      }
+    }
+    return {
+      amount: amount, used: used, remaining: remaining, refund: refund,
+      net: amount - refund, rate: rate, status: status, needMore: needMore, bracket: bracket
+    };
+  }
+
+  /* ---------- Formatting & localized labels ---------- */
+  function won(n) { return '₩' + Math.round(Number(n) || 0).toLocaleString('en-US'); }
+  function digitsOnly(s) { return String(s == null ? '' : s).replace(/[^\d]/g, ''); }
+  function groupInt(n) { return (Math.floor(Number(n) || 0)).toLocaleString('en-US'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  var L = {
+    statusBelow: 'Below ₩15,000 minimum',
+    statusInstant: 'Instant tax refund available',
+    statusSingle: 'Airport / downtown refund needed',
+    statusOverTrip: 'Remaining allowance exceeded',
+    bracket: function (b) {
+      if (!b) return '';
+      if (b.to === null) return 'Bracket: ₩6,000,000+ · 90% of VAT, rounded down to ₩100';
+      return 'Bracket: ' + won(b.from) + '–' + won(b.to);
+    },
+    belowNote: function (r) {
+      return 'Add ' + won(r.needMore) + ' more to reach the ₩15,000 tax refund threshold. Each receipt must be at least ₩15,000.';
+    },
+    instantNote: function (r) {
+      return 'Show your passport at the store and pay ' + won(r.net) + ' after the refund. Take the goods out of Korea within 3 months.';
+    },
+    singleNote: 'Instant refund requires a single purchase under ₩1,000,000. Claim this refund at the airport or a downtown refund desk instead.',
+    overTripNote: function (r) {
+      return 'Only ' + won(r.remaining) + ' of your ₩5,000,000 instant-refund allowance is left this trip. Use an airport or downtown refund for this purchase.';
+    },
+    addToTrip: function (r) { return 'Add to trip total (+' + won(r.amount) + ')'; },
+    added: function (a) { return 'Added ' + won(a) + ' to this trip\'s total.'; }
+  };
+
+  /* ---------- Phrase cards ---------- */
+  var CARDS = [
+    { id: 't01', cat: 'taxi', ko: '기사님, 이 주소로 가 주세요.', en: 'Driver, please take me to this address.', rom: 'Gisanim, i jusoro ga juseyo.' },
+    { id: 't02', cat: 'taxi', ko: '서울역까지 얼마나 걸려요?', en: 'How long does it take to Seoul Station?', rom: 'Seoul-yeok-kkaji eolmana geollyeoyo?' },
+    { id: 't03', cat: 'taxi', ko: '여기서 세워 주세요.', en: 'Please stop here.', rom: 'Yeogiseo sewo juseyo.' },
+    { id: 't04', cat: 'taxi', ko: '카드로 결제할게요.', en: 'I\'ll pay by card.', rom: 'Kadeuro gyeoljehalgeyo.' },
+    { id: 't05', cat: 'taxi', ko: '현금으로 낼게요.', en: 'I\'ll pay in cash.', rom: 'Hyeongeumeuro naelgeyo.' },
+    { id: 't06', cat: 'taxi', ko: '영수증 주세요.', en: 'Please give me a receipt.', rom: 'Yeongsujeung juseyo.' },
+    { id: 't07', cat: 'taxi', ko: '짐 좀 넣어 주세요.', en: 'Could you put my luggage in the trunk?', rom: 'Jim jom neoeo juseyo.' },
+    { id: 't08', cat: 'taxi', ko: '공항까지 가 주세요.', en: 'To the airport, please.', rom: 'Gonghang-kkaji ga juseyo.' },
+    { id: 't09', cat: 'taxi', ko: '잠깐만 기다려 주세요.', en: 'Please wait a moment.', rom: 'Jamkkanman gidaryeo juseyo.' },
+    { id: 't10', cat: 'taxi', ko: '미터기 켜 주세요.', en: 'Please turn on the meter.', rom: 'Miteogi kyeo juseyo.' },
+
+    { id: 'f01', cat: 'food', ko: '이거 하나 주세요.', en: 'One of this, please.', rom: 'Igeo hana juseyo.' },
+    { id: 'f02', cat: 'food', ko: '메뉴판 좀 보여 주세요.', en: 'Could I see the menu, please?', rom: 'Menyupan jom boyeo juseyo.' },
+    { id: 'f03', cat: 'food', ko: '영어 메뉴 있어요?', en: 'Do you have an English menu?', rom: 'Yeongeo menyu isseoyo?' },
+    { id: 'f04', cat: 'food', ko: '안 맵게 해 주세요.', en: 'Not spicy, please.', rom: 'An maepge hae juseyo.' },
+    { id: 'f05', cat: 'food', ko: '포장해 주세요.', en: 'To go, please.', rom: 'Pojanghae juseyo.' },
+    { id: 'f06', cat: 'food', ko: '물 좀 주세요.', en: 'Could I have some water, please?', rom: 'Mul jom juseyo.' },
+    { id: 'f07', cat: 'food', ko: '이거 뭐예요?', en: 'What is this?', rom: 'Igeo mwoyeyo?' },
+    { id: 'f08', cat: 'food', ko: '추천 메뉴가 뭐예요?', en: 'What do you recommend?', rom: 'Chucheon menyuga mwoyeyo?' },
+    { id: 'f09', cat: 'food', ko: '계산서 주세요.', en: 'Check, please.', rom: 'Gyesanseo juseyo.' },
+    { id: 'f10', cat: 'food', ko: '카드로 계산할게요.', en: 'I\'ll pay by card.', rom: 'Kadeuro gyesanhalgeyo.' },
+
+    { id: 's01', cat: 'shopping', ko: '이거 얼마예요?', en: 'How much is this?', rom: 'Igeo eolmayeyo?' },
+    { id: 's02', cat: 'shopping', ko: '면세 환급 되나요?', en: 'Is tax refund available here?', rom: 'Myeonse hwanggeup doennayo?' },
+    { id: 's03', cat: 'shopping', ko: '이거 더 큰 사이즈 있어요?', en: 'Do you have this in a bigger size?', rom: 'Igeo deo keun saijeu isseoyo?' },
+    { id: 's04', cat: 'shopping', ko: '다른 색상 있어요?', en: 'Do you have another color?', rom: 'Dareun saeksang isseoyo?' },
+    { id: 's05', cat: 'shopping', ko: '이거 입어 봐도 돼요?', en: 'Can I try this on?', rom: 'Igeo ibeo bwado dwaeyo?' },
+    { id: 's06', cat: 'shopping', ko: '여권 여기 있어요.', en: 'Here is my passport.', rom: 'Yeogwon yeogi isseoyo.' },
+    { id: 's07', cat: 'shopping', ko: '이거 두 개 주세요.', en: 'I\'ll take two of these.', rom: 'Igeo du gae juseyo.' },
+    { id: 's08', cat: 'shopping', ko: '환급 전표 주세요.', en: 'Please give me the tax refund slip.', rom: 'Hwanggeup jeonpyo juseyo.' },
+    { id: 's09', cat: 'shopping', ko: '택스 리펀드 어디서 해요?', en: 'Where do I get the tax refund?', rom: 'Taeksu ripeodeu eodiseo haeyo?' },
+    { id: 's10', cat: 'shopping', ko: '영수증 주세요.', en: 'Please give me the receipt.', rom: 'Yeongsujeung juseyo.' },
+
+    { id: 'h01', cat: 'hotel', ko: '체크인하고 싶어요.', en: 'I\'d like to check in.', rom: 'Chekeu-inhago sipeoyo.' },
+    { id: 'h02', cat: 'hotel', ko: '짐을 맡길 수 있나요?', en: 'Can I leave my luggage here?', rom: 'Jimeul matgil su innayo?' },
+    { id: 'h03', cat: 'hotel', ko: '와이파이 비밀번호가 뭐예요?', en: 'What\'s the Wi-Fi password?', rom: 'Waipai bimilbeonhoga mwoyeyo?' },
+    { id: 'h04', cat: 'hotel', ko: '방에 수건이 없어요.', en: 'There are no towels in the room.', rom: 'Bange sugeoni eopseoyo.' },
+    { id: 'h05', cat: 'hotel', ko: '방을 바꿀 수 있나요?', en: 'Could I change rooms?', rom: 'Bangeul bakkul su innayo?' },
+    { id: 'h06', cat: 'hotel', ko: '도와주세요!', en: 'Help me, please!', rom: 'Dowajuseyo!' },
+    { id: 'h07', cat: 'hotel', ko: '경찰에 신고해 주세요.', en: 'Please call the police.', rom: 'Gyeongchare singohae juseyo.' },
+    { id: 'h08', cat: 'hotel', ko: '병원에 가야 해요.', en: 'I need to go to a hospital.', rom: 'Byeongwone gaya haeyo.' },
+    { id: 'h09', cat: 'hotel', ko: '화장실이 어디예요?', en: 'Where is the restroom?', rom: 'Hwajangsiri eodiyeyo?' },
+    { id: 'h10', cat: 'hotel', ko: '이 주소로 가는 방법을 알려 주세요.', en: 'How do I get to this address?', rom: 'I jusoro ganeun bangbeobeul allyeo juseyo.' }
+  ];
+
+  var PREFIX = 'ktk_en_';
+  var K_USED = PREFIX + 'used', K_DEST = PREFIX + 'dest', K_FAVS = PREFIX + 'favs';
+
+  function storeGet(k, d) {
+    try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; }
+  }
+  function storeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  var state = {
+    tab: 'tax',
+    cat: 'taxi',
+    used: Math.max(0, parseInt(digitsOnly(storeGet(K_USED, '0')) || '0', 10)),
+    dest: storeGet(K_DEST, ''),
+    favs: [],
+    amount: 0
+  };
+  try {
+    var fv = JSON.parse(storeGet(K_FAVS, '[]'));
+    if (Array.isArray(fv)) state.favs = fv.filter(function (x) { return typeof x === 'string'; });
+  } catch (e) { state.favs = []; }
+
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- Calculator UI ---------- */
+  function renderCalc() {
+    var r = calcRefund(state.amount, state.used);
+    if (r.amount <= 0) {
+      $('resEmpty').hidden = false;
+      $('resBody').hidden = true;
+    } else {
+      $('resEmpty').hidden = true;
+      $('resBody').hidden = false;
+      var badge = $('statusBadge');
+      if (r.status === 'instant') {
+        badge.className = 'status instant';
+        badge.textContent = '✓ ' + L.statusInstant;
+      } else if (r.status === 'below') {
+        badge.className = 'status warn';
+        badge.textContent = '! ' + L.statusBelow;
+      } else if (r.status === 'singleLimit') {
+        badge.className = 'status warn';
+        badge.textContent = '! ' + L.statusSingle;
+      } else {
+        badge.className = 'status warn';
+        badge.textContent = '! ' + L.statusOverTrip;
+      }
+      $('resRefund').textContent = won(r.refund);
+      $('resBracket').textContent = L.bracket(r.bracket);
+      $('resPay').textContent = won(r.net);
+      $('resRate').textContent = (r.amount > 0 ? (Math.round(r.rate * 10) / 10).toFixed(1) : '0.0') + '%';
+      var note = '';
+      if (r.status === 'below') note = L.belowNote(r);
+      else if (r.status === 'instant') note = L.instantNote(r);
+      else if (r.status === 'singleLimit') note = L.singleNote;
+      else if (r.status === 'overTrip') note = L.overTripNote(r);
+      $('resNote').textContent = note;
+      var addBtn = $('addTripBtn');
+      if (r.status === 'instant') {
+        addBtn.hidden = false;
+        addBtn.textContent = L.addToTrip(r);
+      } else {
+        addBtn.hidden = true;
+      }
+    }
+    renderTrip();
+  }
+
+  function renderTrip() {
+    $('tripUsed').value = state.used > 0 ? groupInt(state.used) : '';
+    $('tripUsedOut').textContent = won(state.used);
+    var rem = Math.max(0, TRIP_LIMIT - state.used);
+    $('tripRemain').textContent = won(rem);
+    $('tripBar').style.width = Math.min(100, state.used / TRIP_LIMIT * 100) + '%';
+  }
+
+  function setAmount(n) {
+    n = Math.max(0, Math.min(99999999999, Math.floor(Number(n) || 0)));
+    state.amount = n;
+    $('amount').value = n > 0 ? groupInt(n) : '';
+    renderCalc();
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('tripToast');
+    t.textContent = msg;
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3000);
+  }
+
+  $('amount').addEventListener('input', function () {
+    var d = digitsOnly(this.value).slice(0, 11);
+    var n = d ? parseInt(d, 10) : 0;
+    state.amount = n;
+    this.value = n > 0 ? groupInt(n) : '';
+    renderCalc();
+  });
+  $('quickAmounts').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-amt]');
+    if (!b) return;
+    setAmount(parseInt(b.getAttribute('data-amt'), 10));
+  });
+  $('tripUsed').addEventListener('input', function () {
+    var d = digitsOnly(this.value).slice(0, 9);
+    state.used = d ? parseInt(d, 10) : 0;
+    this.value = state.used > 0 ? groupInt(state.used) : '';
+    storeSet(K_USED, String(state.used));
+    renderCalc();
+  });
+  $('resetTrip').addEventListener('click', function () {
+    state.used = 0;
+    storeSet(K_USED, '0');
+    renderCalc();
+    showToast('Trip total reset.');
+  });
+  $('addTripBtn').addEventListener('click', function () {
+    if (state.amount <= 0) return;
+    var r = calcRefund(state.amount, state.used);
+    if (r.status !== 'instant') return;
+    var added = state.amount;
+    state.used += added;
+    storeSet(K_USED, String(state.used));
+    state.amount = 0;
+    $('amount').value = '';
+    renderCalc();
+    showToast(L.added(added));
+  });
+
+  /* ---------- Tabs ---------- */
+  function selectTab(tab) {
+    state.tab = tab;
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-tab') === tab;
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    $('panel-tax').hidden = tab !== 'tax';
+    $('panel-tax').classList.toggle('on', tab === 'tax');
+    $('panel-cards').hidden = tab !== 'cards';
+    $('panel-cards').classList.toggle('on', tab === 'cards');
+  }
+  document.querySelector('.tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab-btn');
+    if (b) selectTab(b.getAttribute('data-tab'));
+  });
+
+  /* ---------- Phrase cards ---------- */
+  function isFav(id) { return state.favs.indexOf(id) !== -1; }
+  function toggleFav(id) {
+    var i = state.favs.indexOf(id);
+    if (i === -1) state.favs.push(id); else state.favs.splice(i, 1);
+    storeSet(K_FAVS, JSON.stringify(state.favs));
+    updateFavUI();
+  }
+  function refreshFavUI() {
+    $('favCount').textContent = state.favs.length ? '(' + state.favs.length + ')' : '';
+    var stars = document.querySelectorAll('.star');
+    for (var i = 0; i < stars.length; i++) {
+      var id = stars[i].getAttribute('data-star');
+      if (!id) continue;
+      var on = isFav(id);
+      stars[i].classList.toggle('on', on);
+      stars[i].textContent = on ? '★' : '☆';
+      stars[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function updateFavUI() {
+    refreshFavUI();
+    if (state.cat === 'fav' && state.tab === 'cards') renderList();
+  }
+
+  function cardHTML(c) {
+    var on = isFav(c.id);
+    return '<article class="phrase" data-id="' + c.id + '" role="button" tabindex="0" aria-label="Show full screen">' +
+      '<div class="phrase-body">' +
+      '<p class="ko">' + esc(c.ko) + '</p>' +
+      '<p class="en">' + esc(c.en) + '</p>' +
+      '<p class="rom">' + esc(c.rom) + '</p>' +
+      '</div>' +
+      '<button class="star' + (on ? ' on' : '') + '" data-star="' + c.id + '" type="button" aria-label="Save card" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '★' : '☆') + '</button>' +
+      '</article>';
+  }
+
+  function customCardHTML() {
+    var on = isFav('custom');
+    return '<article class="phrase custom" data-id="custom" role="button" tabindex="0" aria-label="Show destination card full screen">' +
+      '<div class="phrase-body">' +
+      '<p class="ko">기사님, 여기로 가 주세요:<span class="dest-text">' + esc(state.dest) + '</span></p>' +
+      '<p class="en">Driver, please take me here:</p>' +
+      '</div>' +
+      '<button class="star' + (on ? ' on' : '') + '" data-star="custom" type="button" aria-label="Save this card" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? '★' : '☆') + '</button>' +
+      '</article>';
+  }
+
+  function renderList() {
+    var list = $('cardList');
+    var html = '';
+    var ids = [];
+    if (state.cat === 'fav') {
+      if (state.dest && isFav('custom')) html += customCardHTML();
+      for (var i = 0; i < CARDS.length; i++) {
+        if (isFav(CARDS[i].id)) { html += cardHTML(CARDS[i]); ids.push(CARDS[i].id); }
+      }
+      if (!state.dest || !isFav('custom')) ids = ids; /* noop */
+    } else {
+      for (var j = 0; j < CARDS.length; j++) {
+        if (CARDS[j].cat === state.cat) html += cardHTML(CARDS[j]);
+      }
+    }
+    list.innerHTML = html;
+    var empty = (state.cat === 'fav' && html === '');
+    $('listEmpty').hidden = !empty;
+    /* show the destination builder only on Taxi tab (and keep it available when a saved custom exists) */
+    $('customBox').hidden = state.cat !== 'taxi';
+    refreshFavUI();
+  }
+
+  function selectCat(cat) {
+    state.cat = cat;
+    var chips = document.querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute('aria-selected', chips[i].getAttribute('data-cat') === cat ? 'true' : 'false');
+    }
+    renderList();
+  }
+  document.querySelector('.chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (b) selectCat(b.getAttribute('data-cat'));
+  });
+
+  function renderDest() {
+    var has = !!state.dest;
+    $('destInput').value = state.dest;
+    $('destOut').textContent = state.dest;
+    $('destPreviewWrap').hidden = !has;
+    if (has) $('destPreviewWrap').style.display = '';
+    var st = $('destStar');
+    var on = isFav('custom');
+    st.classList.toggle('on', on);
+    st.textContent = on ? '★' : '☆';
+    st.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function setDest() {
+    var v = $('destInput').value.replace(/\s+/g, ' ').trim().slice(0, 80);
+    state.dest = v;
+    storeSet(K_DEST, v);
+    renderDest();
+    if (state.tab === 'cards' && state.cat === 'taxi') {
+      /* builder stays on Taxi tab; preview sits above the list */
+    }
+    if (state.cat === 'fav') renderList();
+  }
+  $('destBtn').addEventListener('click', setDest);
+  $('destInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); setDest(); }
+  });
+  $('destClear').addEventListener('click', function () {
+    state.dest = '';
+    storeSet(K_DEST, '');
+    renderDest();
+    if (state.cat === 'fav') renderList();
+  });
+  $('destStar').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!state.dest) return;
+    toggleFav('custom');
+  });
+  $('destPreview').addEventListener('click', function () { openModal('custom'); });
+  $('destPreview').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal('custom'); }
+  });
+
+  $('cardList').addEventListener('click', function (e) {
+    var starBtn = e.target.closest('.star');
+    if (starBtn) {
+      e.stopPropagation();
+      toggleFav(starBtn.getAttribute('data-star'));
+      return;
+    }
+    var card = e.target.closest('.phrase');
+    if (card) openModal(card.getAttribute('data-id'));
+  });
+  $('cardList').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target.closest('.phrase');
+    if (card && !e.target.closest('.star')) { e.preventDefault(); openModal(card.getAttribute('data-id')); }
+  });
+
+  /* ---------- Fullscreen modal ---------- */
+  var modalEl = $('cardModal');
+  function findCard(id) {
+    if (id === 'custom') {
+      if (!state.dest) return null;
+      return {
+        ko: '기사님, 여기로 가 주세요:\n' + state.dest,
+        en: 'Driver, please take me here:',
+        rom: ''
+      };
+    }
+    for (var i = 0; i < CARDS.length; i++) if (CARDS[i].id === id) return CARDS[i];
+    return null;
+  }
+  function fitModalKo() {
+    var el = $('modalKo'), main = $('modalMain');
+    var maxH = main.clientHeight;
+    if (maxH <= 0) return;
+    var size = 60;
+    el.style.fontSize = size + 'px';
+    while (size > 22 && (el.scrollHeight + 110) > maxH) {
+      size -= 2;
+      el.style.fontSize = size + 'px';
+    }
+  }
+  function openModal(id) {
+    var c = findCard(id);
+    if (!c) return;
+    $('modalKo').textContent = c.ko;
+    $('modalEn').textContent = c.en;
+    $('modalRom').textContent = c.rom || '';
+    $('modalRom').hidden = !c.rom;
+    modalEl.hidden = false;
+    document.body.classList.add('modal-open');
+    fitModalKo();
+    $('modalClose').focus();
+  }
+  function closeModal() {
+    modalEl.hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+  $('modalClose').addEventListener('click', closeModal);
+  window.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && !modalEl.hidden) closeModal();
+  });
+  window.addEventListener('resize', function () {
+    if (!modalEl.hidden) fitModalKo();
+  });
+
+  /* ---------- Initial render ---------- */
+  renderDest();
+  renderCalc();
+  renderList();
+
+  /* ---------- PWA service worker ---------- */
+  function initPwa() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        try { navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {}); } catch (e) {}
+      });
+    }
+  }
+  initPwa();
+
+  /* ---------- Test / debug surface ---------- */
+  window.__KTK = {
+    MIN_PURCHASE: MIN_PURCHASE, SINGLE_LIMIT: SINGLE_LIMIT, TRIP_LIMIT: TRIP_LIMIT,
+    BANDS: BANDS, CARDS: CARDS, state: state,
+    tableRefund: tableRefund, bracketInfo: bracketInfo, calcRefund: calcRefund,
+    setAmount: setAmount, selectTab: selectTab, selectCat: selectCat,
+    openModal: openModal, closeModal: closeModal
+  };
+})();
+</script>
+</body>
+</html>
