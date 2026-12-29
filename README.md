@@ -9,7 +9,7 @@
 
 - GitHub 공개 저장소: https://github.com/naval202020/korea-trip-kit
 - 라이브 URL (GitHub Pages, `main` / root): https://naval202020.github.io/korea-trip-kit/
-- **`trip.moajoo.com` 커스텀 도메인은 아직 연결 전**이다. Hostinger DNS에 `CNAME trip → naval202020.github.io`를 등록한 뒤 저장소에 `CNAME` 파일을 추가하고 Enforce HTTPS를 켤 예정이다. 그때까지 `canonical`·`hreflang`·`og:url`·`sitemap.xml`·`robots.txt`의 URL은 `https://trip.moajoo.com/` 기준으로 유지한다.
+- **`trip.moajoo.com` 커스텀 도메인 연결 완료**(`CNAME` 커밋, 2026-12-29 https 200 확인). `canonical`·`hreflang`·`og:url`·`sitemap.xml`·`robots.txt`의 URL은 `https://trip.moajoo.com/` 기준이다.
 - 저장소에는 배포 파일만 올라간다(`tests/`, `preview-*.png`는 `.gitignore`로 제외).
 
 ## 구성
@@ -36,7 +36,7 @@ korea-trip-kit/ (저장소 루트)
 └── tests/
     ├── make_icons.py        # 아이콘 생성 스크립트 (PIL)
     ├── verify_app.py        # 계산기 단위 테스트 + Playwright 모바일 검증 + 미리보기 캡처
-    └── verify-results.json  # 마지막 검증 결과 (56/56 PASS)
+    └── verify-results.json  # 마지막 검증 결과 (64/64 PASS)
 ```
 
 ### 공통 SEO·수익화 탑재 (3개 HTML `<head>` 모두)
@@ -63,7 +63,9 @@ korea-trip-kit/ (저장소 루트)
 | 절차 | "Tax Free" 매장에서 **여권 제시** → 환급액 차감된 가격 결제 |
 | 제외 | 면세품, 개봉·사용한 물품, 세관 확인 불가 서비스(조리 음식 등), 대리인·법인 명의 구매 |
 
-2024-01-01에 한도가 1회 50만→100만원, 총 250만→500만원, 최저 3만→1.5만원으로 확대되었고 **2026년에도 동일**하다. 일반(공항) 환급은 구매 금액 상한이 없고, 시내 환급은 1회 ₩6,000,000 이하(출국 시 세관 확인)이다.
+2024-01-01에 한도가 1회 50만→100만원, 총 250만→500만원, 최저 3만→1.5만원으로 확대되었고 **2026년에도 동일**하다. 일반(공항) 환급은 구매 금액 상한이 없고, 시내 환급은 1회 **₩6,000,000 이하**(₩6,000,000 **초과**는 공항 환급 전용)이다.
+
+- 앱 분기(EN·JA 동일): `amount > ₩6,000,000` → `airportOnly` 배지(`Airport refund only` / `空港還付のみ`), `₩1,000,000 ≤ amount ≤ ₩6,000,000` → `singleLimit` 배지(`Airport / downtown refund needed` / `空港・市内還付が必要です`). 정확히 ₩6,000,000은 시내 환급 가능(`singleLimit`), ₩6,000,001부터 `airportOnly`다.
 
 ### 환급 구간표 — Global Tax Free 공개 환급요율표 (80구간, 2026-12-29 원문 확인)
 - 원문: `https://merchant.gtfetrs.com/serviceGuide/refund_table` — 80개 구간을 `BANDS` 배열로 그대로 옮겨 사용.
@@ -92,15 +94,15 @@ korea-trip-kit/ (저장소 루트)
 ## 검증 결과 (2026-12-29, `tests/verify_app.py`)
 
 실행: `cd work/korea-trip-kit && LD_LIBRARY_PATH=/workspace/.local/chromelibs/usr/lib/x86_64-linux-gnu python3 tests/verify_app.py`
-→ **56 / 56 PASS** (`tests/verify-results.json`)
+→ **64 / 64 PASS** (`tests/verify-results.json`)
 
 | 구분 | 결과 |
 | --- | --- |
-| 계산기 단위 테스트 (EN·JA 각 36케이스) | PASS — 0·1·14,999(미달+needMore=1)·15,000/29,999/30,000/50,000/75,000/100,000/125,000/300,000/500,000/950,000/999,999 구간 경계, 1,000,000(초과→공항/시내), 5,000,000, 5,999,999, 6,000,000(90% VAT ₩490,900), 8,000,000, 누적 사용 4,900,000·4,900,001·5,000,000·4,000,001·4,000,002·4,500,000·4,500,001 경계 |
-| 구간표 구조 검증 (EN·JA) | PASS — 80구간 연속(15,000~5,999,999), 각 구간 양끝 환급액 일치, 상수 15000/1000000/5000000 |
+| 계산기 단위 테스트 (EN·JA 각 38케이스) | PASS — 0·1·14,999(미달+needMore=1)·15,000/29,999/30,000/50,000/75,000/100,000/125,000/300,000/500,000/950,000/999,999 구간 경계, 1,000,000(초과→공항/시내), 5,000,000, 5,999,999, **6,000,000(정확히→`singleLimit` 시내 가능, 90% VAT ₩490,900)**, **6,000,001·8,000,000·10,000,000(`airportOnly` 공항 전용)**, 누적 사용 4,900,000·4,900,001·5,000,000·4,000,001·4,000,002·4,500,000·4,500,001 경계 |
+| 구간표 구조 검증 (EN·JA) | PASS — 80구간 연속(15,000~5,999,999), 각 구간 양끝 환급액 일치, 상수 15000/1000000/5000000/6000000 |
 | `/en/`, `/ja/`, `/` 모바일 390×844 | PASS — 콘솔 에러 0, 페이지 에러 0, 가로 넘침 0px (`scrollWidth - innerWidth`) |
 | 탭 전환 | PASS — Tax Refund ↔ Korean Cards, `/ja/` 免税計算 ↔ 見せる韓国語カード |
-| 계산기 UI 동작 | PASS — 100,000 → ₩7,000/₩93,000/7.0%, 원탭 15,000·1,000,000, 14,999 미달 문구, 300,000 → ₩19,000, 누적 추가 버튼 → `localStorage` 저장·남은 한도 ₩4,900,000, 4,950,000 입력 시 초과 판정, 리셋 |
+| 계산기 UI 동작 | PASS — 100,000 → ₩7,000/₩93,000/7.0%, 원탭 15,000·1,000,000, 14,999 미달 문구, 300,000 → ₩19,000, **6,000,000 정확히 → `Airport / downtown refund needed`·시내 안내 문구, 6,000,001·8,000,000 → `Airport refund only` / `空港還付のみ` + 공항 전용 안내 문구, 접이식 안내 문구에 "over ₩6,000,000 can be refunded at the airport only" / "₩6,000,000 を超える購入は空港の還付窓口のみ" 반영 확인**, 누적 추가 버튼 → `localStorage` 저장·남은 한도 ₩4,900,000, 4,950,000 입력 시 초과 판정, 리셋 |
 | 카드 4카테고리 | PASS — EN·JA 각 taxi/food/shopping/hotel 10장씩 총 40장 |
 | 커스텀 택시 카드 | PASS — EN `Myeongdong Station Exit 6` / JA `明洞駅 6番出口` → "기사님, 여기로 가 주세요:" 카드 생성 + 모달 표시 |
 | 풀스크린 모달 | PASS — 60px 한글 표시, 닫기 버튼·Escape 닫힘, 긴 문장(h10) 자동 축소 피팅 |
@@ -119,11 +121,11 @@ korea-trip-kit/ (저장소 루트)
 
 1. (완료) GitHub 공개 저장소 `naval202020/korea-trip-kit` 생성, 배포 파일 push (`main`).
 2. (완료) Settings → Pages → Deploy from branch `main` / `/` (root). 루트에 `.nojekyll` 빈 파일 포함.
-3. (대기) Custom domain `trip.moajoo.com` 지정 → Hostinger DNS에 `CNAME trip → naval202020.github.io` 추가 → Enforce HTTPS.
+3. (완료) Custom domain `trip.moajoo.com` 지정 → `CNAME` 파일 커밋 → Enforce HTTPS, 2026-12-29 https 200 확인.
 4. 배포 후 `https://trip.moajoo.com/ads.txt`, `/robots.txt`, `/sitemap.xml`, `/sw.js`, `/en/`, `/ja/` 200 확인. Search Console에 `trip.moajoo.com` 속성 추가 후 sitemap 제출(placeholder URL `https://trip.moajoo.com/`은 이미 코드·sitemap·hreflang에 반영됨).
 5. AdSense: ads.txt 반영 후 사이트 단위 게재 상태 확인. (광고 단위 `<ins>`는 미삽입 — 게재 승인 후 슬롯 ID로 추가)
 
 ## 유지보수 체크리스트
 - 환급 한도·요율표 변경 여부를 분기 1회 재확인 (VisitKorea / law.go.kr / Global Tax Free). 표가 바뀌면 `en/index.html`·`ja/index.html`의 `BANDS`와 상수, 접이식 안내 문구, `tests/verify_app.py`의 `UNIT_CASES`를 함께 수정하고 재검증.
 - 아이콘은 `python3 tests/make_icons.py`로 재생성.
-- 페이지를 수정하면 `sw.js`의 `CACHE` 버전(`korea-trip-kit-v1` → `v2`)을 올려야 오프라인 캐시가 갱신된다.
+- 페이지를 수정하면 `sw.js`의 `CACHE` 버전(`korea-trip-kit-v2` → `v3`)을 올려야 오프라인 캐시가 갱신된다.

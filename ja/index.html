@@ -243,8 +243,8 @@ gtag('config', 'G-H9KWKE380S');
         <li>韓国の表示価格は税込で、価格に含まれる付加価値税（VAT）は約1/11（9.09%）。その全額は戻らず、還付代行会社が手数料を差し引きます。</li>
         <li>この計算は <b>Global Tax Free</b> の公開還付率表（80の金額帯、2026年12月確認）を使用しています。例：₩100,000 → ₩7,000、₩500,000 → ₩35,000。</li>
         <li>Global Blue・Easy Tax Refund・NICE・CubeRefund などの代行会社は独自の表を公開しており、数百〜数千ウォン程度の差が出ることがあります。最終的な金額はレシート・還付伝票が基準です。</li>
-        <li>₩6,000,000 以上の購入（空港・市内還付のみ）：VATの90%、₩100未満切り捨て。</li>
-        <li>即時還付の上限を超える購入は、通常は空港や市内の還付窓口で還付を受けられます（空港は購入金額の上限なし、市内は1回₩6,000,000まで・出国時に税関確認が必要）。</li>
+        <li>₩6,000,000 以上の購入：VATの90%、₩100未満切り捨て。₩6,000,000 以下（₩6,000,000 ちょうどを含む）は空港または市内の還付窓口で申請できますが、<b>₩6,000,000 を超える購入は空港の還付窓口のみ</b>で申請できます（市内還付は1回₩6,000,000まで）。</li>
+        <li>即時還付の上限を超える購入は、通常は空港や市内の還付窓口で還付を受けられます（空港は購入金額の上限なし、市内は1回₩6,000,000まで・₩6,000,000 超は空港のみ・出国時に税関確認が必要）。</li>
       </ul>
       <h3>公式出典（2026-12-29 確認）</h3>
       <ul>
@@ -336,6 +336,7 @@ gtag('config', 'G-H9KWKE380S');
   var MIN_PURCHASE = 15000;
   var SINGLE_LIMIT = 1000000;
   var TRIP_LIMIT = 5000000;
+  var DOWNTOWN_LIMIT = 6000000; /* 市内還付は1回₩6,000,000まで・それを超えると空港のみ */
 
   /* ---------- Global Tax Free 公開還付率表（80区分） ---------- */
   /* 出典: https://merchant.gtfetrs.com/serviceGuide/refund_table (2026-12-29 確認) */
@@ -364,7 +365,7 @@ gtag('config', 'G-H9KWKE380S');
 
   function tableRefund(amount) {
     if (amount < MIN_PURCHASE) return 0;
-    if (amount >= 6000000) {
+    if (amount >= DOWNTOWN_LIMIT) {
       /* ₩6,000,000 以上：VATの90%、₩100未満切り捨て */
       var vat = amount / 11;
       return Math.floor((vat * 0.9) / 100) * 100;
@@ -377,7 +378,7 @@ gtag('config', 'G-H9KWKE380S');
 
   function bracketInfo(amount) {
     if (amount < MIN_PURCHASE) return null;
-    if (amount >= 6000000) return { from: 6000000, to: null, refund: tableRefund(amount) };
+    if (amount >= DOWNTOWN_LIMIT) return { from: DOWNTOWN_LIMIT, to: null, refund: tableRefund(amount) };
     for (var i = 0; i < BANDS.length; i++) {
       if (amount >= BANDS[i][0] && amount <= BANDS[i][1]) {
         return { from: BANDS[i][0], to: BANDS[i][1], refund: BANDS[i][2] };
@@ -399,7 +400,8 @@ gtag('config', 'G-H9KWKE380S');
         refund = tableRefund(amount);
         bracket = bracketInfo(amount);
         rate = refund / amount * 100;
-        if (amount >= SINGLE_LIMIT) status = 'singleLimit';
+        if (amount > DOWNTOWN_LIMIT) status = 'airportOnly';
+        else if (amount >= SINGLE_LIMIT) status = 'singleLimit';
         else if (amount > remaining) status = 'overTrip';
         else status = 'instant';
       }
@@ -424,6 +426,7 @@ gtag('config', 'G-H9KWKE380S');
     statusBelow: '₩15,000未満（還付対象外）',
     statusInstant: '店内で即時還付できます',
     statusSingle: '空港・市内還付が必要です',
+    statusAirportOnly: '空港還付のみ',
     statusOverTrip: '残りの還付枠を超えています',
     bracket: function (b) {
       if (!b) return '';
@@ -437,6 +440,7 @@ gtag('config', 'G-H9KWKE380S');
       return 'お店でパスポートを見せ、還付額を差し引いた ' + won(r.net) + ' をお支払いください。商品は3か月以内に韓国国外へ持ち出してください。';
     },
     singleNote: '即時還付は1回の購入が ₩1,000,000 未満であることが条件です。この購入は空港または市内の還付窓口で申請してください。',
+    airportOnlyNote: '₩6,000,000 を超える購入は空港の還付窓口で申請してください（市内還付は1回₩6,000,000まで）。',
     overTripNote: function (r) {
       return '今回の旅行の即時還付の残り枠は ' + won(r.remaining) + ' です（上限 ₩5,000,000）。この購入は空港・市内の還付をご利用ください。';
     },
@@ -536,6 +540,9 @@ gtag('config', 'G-H9KWKE380S');
       } else if (r.status === 'singleLimit') {
         badge.className = 'status warn';
         badge.textContent = '! ' + L.statusSingle;
+      } else if (r.status === 'airportOnly') {
+        badge.className = 'status warn';
+        badge.textContent = '! ' + L.statusAirportOnly;
       } else {
         badge.className = 'status warn';
         badge.textContent = '! ' + L.statusOverTrip;
@@ -548,6 +555,7 @@ gtag('config', 'G-H9KWKE380S');
       if (r.status === 'below') note = L.belowNote(r);
       else if (r.status === 'instant') note = L.instantNote(r);
       else if (r.status === 'singleLimit') note = L.singleNote;
+      else if (r.status === 'airportOnly') note = L.airportOnlyNote;
       else if (r.status === 'overTrip') note = L.overTripNote(r);
       $('resNote').textContent = note;
       var addBtn = $('addTripBtn');
@@ -843,7 +851,7 @@ gtag('config', 'G-H9KWKE380S');
 
   /* ---------- テスト用 ---------- */
   window.__KTK = {
-    MIN_PURCHASE: MIN_PURCHASE, SINGLE_LIMIT: SINGLE_LIMIT, TRIP_LIMIT: TRIP_LIMIT,
+    MIN_PURCHASE: MIN_PURCHASE, SINGLE_LIMIT: SINGLE_LIMIT, TRIP_LIMIT: TRIP_LIMIT, DOWNTOWN_LIMIT: DOWNTOWN_LIMIT,
     BANDS: BANDS, CARDS: CARDS, state: state,
     tableRefund: tableRefund, bracketInfo: bracketInfo, calcRefund: calcRefund,
     setAmount: setAmount, selectTab: selectTab, selectCat: selectCat,

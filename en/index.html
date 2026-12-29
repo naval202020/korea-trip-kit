@@ -243,8 +243,8 @@ gtag('config', 'G-H9KWKE380S');
         <li>Korean prices include VAT, so the tax inside a price is about 1/11 (9.09%). The shop does not return all of it: a refund operator keeps a fee.</li>
         <li>The estimate uses the published <b>Global Tax Free</b> refund table (80 price bands, checked December 2026). Example: ₩100,000 → ₩7,000; ₩500,000 → ₩35,000.</li>
         <li>Global Blue, Easy Tax Refund, NICE, CubeRefund and other operators publish their own tables and can differ by a few hundred to a few thousand won. Your receipt or refund slip is the final word.</li>
-        <li>Purchases of ₩6,000,000 or more (airport / downtown refund only): 90% of the VAT, rounded down to ₩100.</li>
-        <li>Purchases over the instant-refund limits can usually be refunded at the airport or a downtown refund desk (airport has no upper purchase limit; downtown up to ₩6,000,000 per transaction, with customs confirmation on departure).</li>
+        <li>Purchases of ₩6,000,000 or more: 90% of the VAT, rounded down to ₩100. Purchases up to and including ₩6,000,000 can be refunded at the airport or a downtown refund desk, but purchases <b>over ₩6,000,000 can be refunded at the airport only</b> (downtown refund desks accept up to ₩6,000,000 per transaction).</li>
+        <li>Purchases over the instant-refund limits can usually be refunded at the airport or a downtown refund desk (the airport has no upper purchase limit; downtown refund desks accept up to ₩6,000,000 per transaction — purchases over ₩6,000,000 are airport only — with customs confirmation on departure).</li>
       </ul>
       <h3>Official sources (checked 2026-12-29)</h3>
       <ul>
@@ -332,6 +332,7 @@ gtag('config', 'G-H9KWKE380S');
   var MIN_PURCHASE = 15000;
   var SINGLE_LIMIT = 1000000;
   var TRIP_LIMIT = 5000000;
+  var DOWNTOWN_LIMIT = 6000000; /* downtown refund desks accept up to ₩6,000,000 per transaction; over that is airport only */
 
   /* ---------- Global Tax Free published refund table (80 bands) ---------- */
   /* Source: https://merchant.gtfetrs.com/serviceGuide/refund_table (checked 2026-12-29) */
@@ -360,7 +361,7 @@ gtag('config', 'G-H9KWKE380S');
 
   function tableRefund(amount) {
     if (amount < MIN_PURCHASE) return 0;
-    if (amount >= 6000000) {
+    if (amount >= DOWNTOWN_LIMIT) {
       /* 6,000,000 KRW and over: 90% of the VAT, rounded down to 100 KRW */
       var vat = amount / 11;
       return Math.floor((vat * 0.9) / 100) * 100;
@@ -373,7 +374,7 @@ gtag('config', 'G-H9KWKE380S');
 
   function bracketInfo(amount) {
     if (amount < MIN_PURCHASE) return null;
-    if (amount >= 6000000) return { from: 6000000, to: null, refund: tableRefund(amount) };
+    if (amount >= DOWNTOWN_LIMIT) return { from: DOWNTOWN_LIMIT, to: null, refund: tableRefund(amount) };
     for (var i = 0; i < BANDS.length; i++) {
       if (amount >= BANDS[i][0] && amount <= BANDS[i][1]) {
         return { from: BANDS[i][0], to: BANDS[i][1], refund: BANDS[i][2] };
@@ -395,7 +396,8 @@ gtag('config', 'G-H9KWKE380S');
         refund = tableRefund(amount);
         bracket = bracketInfo(amount);
         rate = refund / amount * 100;
-        if (amount >= SINGLE_LIMIT) status = 'singleLimit';
+        if (amount > DOWNTOWN_LIMIT) status = 'airportOnly';
+        else if (amount >= SINGLE_LIMIT) status = 'singleLimit';
         else if (amount > remaining) status = 'overTrip';
         else status = 'instant';
       }
@@ -420,6 +422,7 @@ gtag('config', 'G-H9KWKE380S');
     statusBelow: 'Below ₩15,000 minimum',
     statusInstant: 'Instant tax refund available',
     statusSingle: 'Airport / downtown refund needed',
+    statusAirportOnly: 'Airport refund only',
     statusOverTrip: 'Remaining allowance exceeded',
     bracket: function (b) {
       if (!b) return '';
@@ -433,6 +436,7 @@ gtag('config', 'G-H9KWKE380S');
       return 'Show your passport at the store and pay ' + won(r.net) + ' after the refund. Take the goods out of Korea within 3 months.';
     },
     singleNote: 'Instant refund requires a single purchase under ₩1,000,000. Claim this refund at the airport or a downtown refund desk instead.',
+    airportOnlyNote: 'Purchases over ₩6,000,000 must be refunded at the airport (downtown refund desks only accept up to ₩6,000,000 per transaction).',
     overTripNote: function (r) {
       return 'Only ' + won(r.remaining) + ' of your ₩5,000,000 instant-refund allowance is left this trip. Use an airport or downtown refund for this purchase.';
     },
@@ -531,6 +535,9 @@ gtag('config', 'G-H9KWKE380S');
       } else if (r.status === 'singleLimit') {
         badge.className = 'status warn';
         badge.textContent = '! ' + L.statusSingle;
+      } else if (r.status === 'airportOnly') {
+        badge.className = 'status warn';
+        badge.textContent = '! ' + L.statusAirportOnly;
       } else {
         badge.className = 'status warn';
         badge.textContent = '! ' + L.statusOverTrip;
@@ -543,6 +550,7 @@ gtag('config', 'G-H9KWKE380S');
       if (r.status === 'below') note = L.belowNote(r);
       else if (r.status === 'instant') note = L.instantNote(r);
       else if (r.status === 'singleLimit') note = L.singleNote;
+      else if (r.status === 'airportOnly') note = L.airportOnlyNote;
       else if (r.status === 'overTrip') note = L.overTripNote(r);
       $('resNote').textContent = note;
       var addBtn = $('addTripBtn');
@@ -845,7 +853,7 @@ gtag('config', 'G-H9KWKE380S');
 
   /* ---------- Test / debug surface ---------- */
   window.__KTK = {
-    MIN_PURCHASE: MIN_PURCHASE, SINGLE_LIMIT: SINGLE_LIMIT, TRIP_LIMIT: TRIP_LIMIT,
+    MIN_PURCHASE: MIN_PURCHASE, SINGLE_LIMIT: SINGLE_LIMIT, TRIP_LIMIT: TRIP_LIMIT, DOWNTOWN_LIMIT: DOWNTOWN_LIMIT,
     BANDS: BANDS, CARDS: CARDS, state: state,
     tableRefund: tableRefund, bracketInfo: bracketInfo, calcRefund: calcRefund,
     setAmount: setAmount, selectTab: selectTab, selectCat: selectCat,

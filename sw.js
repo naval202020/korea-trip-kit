@@ -1,5 +1,5 @@
 /* Korea Trip Kit — shared offline service worker (scope: site root) */
-var CACHE = 'korea-trip-kit-v1';
+var CACHE = 'korea-trip-kit-v2';
 var ASSETS = [
   './',
   './index.html',
